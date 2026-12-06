@@ -365,6 +365,17 @@ body.mob #coffee.open .cpop{display:flex}
   body.mob .card .hist.up{bottom:calc(var(--cp,11px) + 3px)}
   body.mob .card.has .cur{font-size:calc(var(--cp,11px) - 1px)}
   body.mob .card .hist{left:4px;bottom:3px;font-size:calc(var(--cp,11px) - 2px);line-height:calc(var(--cp,11px) - 1px)}
+
+/* site footer */
+.sitefoot{margin-top:26px;padding-top:26px;border-top:1px solid var(--text);text-align:center;color:var(--text)}
+.sitefoot .f1{font-size:.9rem}
+.sitefoot .f1 a{color:inherit;font-weight:bold;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.sitefoot .f2{font-size:.78rem;opacity:.6;margin-top:10px}
+body.mob .sitefoot{position:fixed;left:0;right:0;bottom:0;z-index:900;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--panel)}
+body.mob .sitefoot .f2{margin-top:4px}
+body.mob #setupTab:not(.hide),body.mob #labTab:not(.hide){padding-bottom:calc(var(--barh,86px) + var(--footh,60px) + 8px)}
+body.mob .mbar{bottom:var(--footh,60px);padding-bottom:10px}
+body.mob .toast{bottom:calc(var(--footh,60px) + 100px)}
 </style>
 </head>
 <body>
@@ -589,6 +600,11 @@ body.mob #coffee.open .cpop{display:flex}
 
 </div>
 
+<div class="sitefoot" id="siteFoot">
+  <div class="f1">Have a comment, a problem, or an idea? <a href="https://struckduck-site.pages.dev/faro-lab/feedback" target="_blank" rel="noopener">Leave feedback</a></div>
+  <div class="f2">&copy; 2026 Joshua Stacy. All rights reserved.</div>
+</div>
+
 <script>
 
 // ===== shared logic =====
@@ -764,6 +780,8 @@ function fadeAll(){ document.querySelectorAll('.mscroll, .controls').forEach(msc
 document.querySelectorAll('.mscroll, .controls').forEach(sc => sc.addEventListener('scroll', () => mscrollFade(sc), {passive:true}));
 window.addEventListener('resize', fadeAll);
 function setBarH(){
+  const sf = document.getElementById('siteFoot');
+  if(sf && sf.offsetHeight) document.documentElement.style.setProperty('--footh', sf.offsetHeight + 'px');
   const b = document.querySelector('.mbar:not(.hide)');
   if(b && b.offsetHeight) document.documentElement.style.setProperty('--barh', b.offsetHeight + 'px');
 }
