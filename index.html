@@ -549,6 +549,7 @@ body.mob .toast{bottom:calc(var(--footh,60px) + 100px)}
   <div class="err" id="l-popErr"></div>
   <label class="auto"><input type="checkbox" id="l-popAuto" checked> Next position after picking <button type="button" class="help" data-help="auto" aria-label="What is next position after picking?">?</button></label>
   <div class="foot">
+    <button id="l-popHl">Highlight</button>
     <button id="l-popClear">Clear face</button>
     <button id="l-popCancel"><span class="dsk">Close</span><span class="mbl">Done</span></button>
   </div>
@@ -2069,6 +2070,7 @@ function openPop(slot, el, e){
   $('popTitle').textContent = 'Position ' + slot + (c.id !== slot ? ' (card ' + c.id + ')' : '') + (c.face ? '  (now ' + cardLabel(c.face) + ')' : '');
   $('popErr').textContent = '';
   $('popClear').classList.toggle('hide', !c.face);
+  syncPopHl();
   paintPop();
   const pop = $('pop');
   pop.classList.remove('hide');
@@ -2085,6 +2087,17 @@ function openPop(slot, el, e){
 }
 function closePop(){ hidePop(); recompute(); }
 $('popClear').addEventListener('click', () => { commit(); deck[activeSlot - 1].face = null; closePop(); });
+function syncPopHl(){
+  const c = activeSlot !== null ? deck[activeSlot - 1] : null;
+  $('popHl').textContent = c && hlSet.has(c.uid) ? 'Remove highlight' : 'Highlight';
+}
+$('popHl').addEventListener('click', () => {
+  const c = deck[activeSlot - 1];
+  if(!c) return;
+  if(hlSet.has(c.uid)) hlSet.delete(c.uid); else hlSet.add(c.uid);
+  recompute();
+  syncPopHl();
+});
 $('popCancel').addEventListener('click', closePop);
 $('pop').addEventListener('click', e => e.stopPropagation());
 document.addEventListener('click', e => {
@@ -2319,6 +2332,7 @@ function popFill(){
   $('popTitle').textContent = 'Position ' + activeSlot + (c.id !== activeSlot ? ' (card ' + c.id + ')' : '') + (c.face ? ' (now ' + cardLabel(c.face) + ')' : '');
   $('popErr').textContent = '';
   $('popClear').classList.toggle('hide', !c.face);
+  syncPopHl();
   paintPop();
 }
 
