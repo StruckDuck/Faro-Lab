@@ -108,7 +108,6 @@
   .card .idx .v{display:block;font-weight:bold;font-size:15px}
   .card .idx .s{display:block;font-size:15px}
   .card.red .idx{color:var(--red)}
-  .card.hl{background:#f3d98c;border-color:#c9a64a}
   .card .pos{position:absolute;left:5px;bottom:4px;font-size:12px;color:#7d7459;line-height:1}
   .clickable .card{cursor:pointer}
   .clickable .card.has{cursor:grab}
@@ -358,6 +357,49 @@ body.mob .sitefoot .f2{margin-top:4px}
 body.mob #setupTab:not(.hide),body.mob #labTab:not(.hide){padding-bottom:calc(var(--barh,86px) + var(--footh,60px) + 8px)}
 body.mob .mbar{bottom:var(--footh,60px);padding-bottom:10px}
 body.mob .toast{bottom:calc(var(--footh,60px) + 100px)}
+
+  /* ---- highlight colors: whole-card highlight and top-strip position highlight ---- */
+  .card.hc-gold{background:#e0c998;border-color:#d8b36a}
+  .card.hc-red{background:#d0ae99;border-color:#8f2f27}
+  .card.hc-blue{background:#acb7aa;border-color:#3f6f78}
+  .card.hc-green{background:#b7c09f;border-color:#5f8a5a}
+  .card.hc-purple{background:#c9b8b3;border-color:#8c6b8f}
+  .card .pstrip{position:absolute;left:0;right:0;top:0;height:14px;border-radius:5px 5px 0 0;pointer-events:none;color:#fff;font-size:10px;font-weight:bold;line-height:14px;padding-left:5px;text-align:left;overflow:hidden}
+  .card .pstrip.ps-gold{background:#d8b36a;color:#2b2622}
+  .card .pstrip.ps-red{background:#8f2f27}
+  .card .pstrip.ps-blue{background:#3f6f78}
+  .card .pstrip.ps-green{background:#5f8a5a}
+  .card .pstrip.ps-purple{background:#8c6b8f}
+  .card.ps .idx{top:17px}
+  .hlpanel{display:flex;flex-wrap:wrap;gap:16px 32px;background:var(--panel);border:1px solid var(--line);padding:14px 16px;border-radius:6px;align-items:flex-end}
+  .hlgrp{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+  .hlrow{display:flex;align-items:center;gap:8px}
+  .sws{display:flex;gap:6px}
+  button.sw{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid transparent;flex:none}
+  button.sw:hover{border-color:var(--text)}
+  button.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--panel) inset}
+  button.sw[data-c=gold]{background:#d8b36a}
+  button.sw[data-c=red]{background:#8f2f27}
+  button.sw[data-c=blue]{background:#3f6f78}
+  button.sw[data-c=green]{background:#5f8a5a}
+  button.sw[data-c=purple]{background:#8c6b8f}
+  .hlclr{font-size:13px;padding:4px 10px}
+  .pop .hlsec{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  body.mob .card.ps .idx{top:13px}
+  body.mob .card.ps .idx{white-space:nowrap}
+  body.mob .card.ps .idx .v,body.mob .card.ps .idx .s{display:inline;font-size:calc(var(--cf,15px)*.85)}
+  body:not(.mob) .spread .card.ps .idx{top:16px}
+  body.mob .card.ps .mk{top:15px}
+  body.mob .card .pstrip{height:11px;border-radius:4px 4px 0 0;font-size:9px;line-height:11px;padding-left:4px}
+  body.mob .hlpanel{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px;background:none;border:0;border-radius:0;padding:0;margin:6px 0 2px}
+  body.mob .hlpanel .hlgrp{flex-direction:row;align-items:center;gap:8px}
+  body.mob .hlpanel .hlgrp .cl{flex:0 0 106px;white-space:nowrap;font-size:12.5px}
+  body.mob .hlpanel .sws{gap:5px}
+  body.mob button.sw{width:32px;height:32px}
+  body.mob .hlclr{padding:7px 9px;font-size:13px}
+  @media (max-width:370px){body.mob .hlpanel .hlgrp .cl{flex-basis:96px;font-size:12px}body.mob .hlpanel .sws{gap:4px}body.mob button.sw{width:28px;height:28px}}
+  body.mob .pop .hlgrp{flex-direction:column;align-items:flex-start;gap:6px;font-size:14px}
+  body.mob .pop .hlsec{gap:12px}
 </style>
 </head>
 <body>
@@ -490,7 +532,7 @@ body.mob .toast{bottom:calc(var(--footh,60px) + 100px)}
 <div class="sub">Set up the deck, then press Shuffle to run the shuffles on it.</div>
 
 <div class="optsum" id="l-optSum"><span id="l-optTxt"></span><span>Options &#9662;</span></div>
-<div class="controls">
+<div class="controls" id="l-controls">
   <div class="ctl">Cards in deck
     <input type="number" id="l-deckSize" value="54" min="1" max="500">
   </div>
@@ -508,6 +550,11 @@ body.mob .toast{bottom:calc(var(--footh,60px) + 100px)}
     <input type="text" id="l-seq" value="IOOIIO" spellcheck="false">
   </div>
   <div class="ctl"><div class="hwrap"><button id="l-saveDefaults">Save defaults</button><button type="button" class="help" data-help="defaults" aria-label="What is save defaults?">?</button></div></div>
+</div>
+
+<div class="hlpanel hide" id="l-hlPanel">
+  <div class="hlgrp" data-kind="card"><span class="cl">Highlight card</span><div class="hlrow"><span class="sws"></span><button type="button" class="hlclr hide">Clear</button></div></div>
+  <div class="hlgrp" data-kind="pos"><span class="cl">Highlight position</span><div class="hlrow"><span class="sws"></span><button type="button" class="hlclr hide">Clear</button></div></div>
 </div>
 
 <div class="toolbar" id="l-tbMid">
@@ -531,7 +578,6 @@ body.mob .toast{bottom:calc(var(--footh,60px) + 100px)}
   <div class="side">
     <button class="big" id="l-shuffleBtn">Shuffle</button>
     <div class="btnrow"><button id="l-undoBtn">Undo</button><button id="l-redoBtn">Redo</button></div>
-    <div class="hrow"><button id="l-hlBtn" disabled>Highlight selected</button><button type="button" class="help" data-help="highlight" aria-label="What is highlight?">?</button></div>
     <div class="hrow"><button id="l-renumberBtn">Renumber</button><button type="button" class="help" data-help="renumber" aria-label="What is renumber?">?</button></div>
     <button id="l-resetBtn">Reset all</button>
     <div class="hrow"><button id="l-importBtn">Import setup</button><button type="button" class="help" data-help="import" aria-label="What is import setup?">?</button></div>
@@ -548,8 +594,11 @@ body.mob .toast{bottom:calc(var(--footh,60px) + 100px)}
   <div class="grid jokers" id="l-gridJ"></div>
   <div class="err" id="l-popErr"></div>
   <label class="auto"><input type="checkbox" id="l-popAuto" checked> Next position after picking <button type="button" class="help" data-help="auto" aria-label="What is next position after picking?">?</button></label>
+  <div class="hlsec" id="l-popHlSec">
+    <div class="hlgrp" data-kind="card"><span class="cl">Highlight card</span><div class="hlrow"><span class="sws"></span><button type="button" class="hlclr hide">Clear</button></div></div>
+    <div class="hlgrp" data-kind="pos"><span class="cl">Highlight position</span><div class="hlrow"><span class="sws"></span><button type="button" class="hlclr hide">Clear</button></div></div>
+  </div>
   <div class="foot">
-    <button id="l-popHl">Highlight</button>
     <button id="l-popClear">Clear face</button>
     <button id="l-popCancel"><span class="dsk">Close</span><span class="mbl">Done</span></button>
   </div>
@@ -571,7 +620,6 @@ body.mob .toast{bottom:calc(var(--footh,60px) + 100px)}
   <button id="l-mReset">Reset all</button>
 </div></div>
 <div class="mbar msel hide" id="l-mbarSel"><div class="mscroll">
-  <button id="l-mHl">Highlight</button>
   <button id="l-mBank">Discard</button>
   <button id="l-mDone" class="pri">Done</button>
 </div></div>
@@ -1727,7 +1775,10 @@ const LabApp = (function(){
 const $ = id => document.getElementById('l-' + id);
 
 let nextId = 1, nextUid = 1;
-const hlSet = new Set(); // uids of highlighted cards; kept outside the undo history so highlights never change on undo/redo
+// Highlights are kept outside the undo history, so they never change on undo/redo.
+const HL_KEYS = ['gold','red','blue','green','purple'];
+const hlCard = new Map(); // card uid -> color: follows the card as it moves
+const hlPos = new Map();  // position number -> color: stays at that spot in the deck
 let deck = [], bank = []; // card = {id, face:{v,s}|null}
 let mode = 'O';
 let sel = new Set(), anchor = null, activeSlot = null, suppressClick = false;
@@ -1764,7 +1815,7 @@ function getSeq(){ return seqFrom(mode, $('count').value, $('seq').value); }
 function makeCardEl(c, labelNum){
   const d = document.createElement('div');
   d.className = 'card';
-  if(hlSet.has(c.uid)) d.classList.add('hl');
+  if(hlCard.has(c.uid)) d.classList.add('hc-' + hlCard.get(c.uid));
   const idx = document.createElement('div');
   idx.className = 'idx';
   if(c.face){
@@ -1809,6 +1860,13 @@ function renderSpread(el, cards, opts){
         mk.textContent = opts.marks[s].map(n => 'M' + n).join(' ');
         d.appendChild(mk);
       }
+      if(opts.posHl && opts.posHl.has(s)){
+        d.classList.add('ps');
+        const st = document.createElement('div');
+        st.className = 'pstrip ps-' + opts.posHl.get(s);
+        st.textContent = s;
+        d.appendChild(st);
+      }
       if(opts.picked && opts.picked.has(s)) d.classList.add('picked');
       if(opts.active === s) d.classList.add('sel');
       if(opts.onClick) d.addEventListener('click', e => opts.onClick(s, d, e));
@@ -1845,10 +1903,10 @@ function recompute(){
   sel.forEach(s => { if(s > deck.length) sel.delete(s); });
   renderSpread($('deckSpread'), deck, {
     onClick: onCardClick, onPress: (s, d, e) => pressStart('deck', s, d, e),
-    active: activeSlot, picked: sel, marks: labMarks()
+    active: activeSlot, picked: sel, marks: labMarks(), posHl: hlPos
   });
   renderBank();
-  $('hlBtn').disabled = !sel.size;
+  syncGroupPanel();
   const seq = getSeq();
   $('seqLine').innerHTML = seq.length
     ? 'Shuffles: <b>' + seq.map(x => x==='I' ? 'In' : 'Out').join(', ') + '</b>'
@@ -2087,24 +2145,71 @@ function openPop(slot, el, e){
 }
 function closePop(){ hidePop(); recompute(); }
 $('popClear').addEventListener('click', () => { commit(); deck[activeSlot - 1].face = null; closePop(); });
-function syncPopHl(){
-  const c = activeSlot !== null ? deck[activeSlot - 1] : null;
-  $('popHl').textContent = c && hlSet.has(c.uid) ? 'Remove highlight' : 'Highlight';
+// ----- highlight colors (shared by the popup and the group panel) -----
+// api.get(kind) -> the color every target shares (or null), api.any(kind) -> whether any target has one,
+// api.set(kind, color), api.clear(kind). kind is 'card' or 'pos'.
+function mountHl(root, api){
+  root.querySelectorAll('.hlgrp').forEach(g => {
+    const kind = g.dataset.kind, box = g.querySelector('.sws');
+    HL_KEYS.forEach(k => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'sw'; b.dataset.c = k;
+      b.setAttribute('aria-label', (kind === 'card' ? 'Highlight card ' : 'Highlight position ') + k);
+      b.addEventListener('click', () => api.set(kind, k));
+      box.appendChild(b);
+    });
+    g.querySelector('.hlclr').addEventListener('click', () => api.clear(kind));
+  });
 }
-$('popHl').addEventListener('click', () => {
+function syncHl(root, api){
+  root.querySelectorAll('.hlgrp').forEach(g => {
+    const kind = g.dataset.kind, cur = api.get(kind);
+    g.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', b.dataset.c === cur));
+    g.querySelector('.hlclr').classList.toggle('hide', !api.any(kind));
+  });
+}
+const mapFor = kind => kind === 'card' ? hlCard : hlPos;
+function makeApi(keysFn){ // keysFn(kind) -> list of keys (card uids or position numbers) the colors apply to
+  return {
+    get(kind){
+      const ks = keysFn(kind), m = mapFor(kind);
+      if(!ks.length) return null;
+      const first = m.get(ks[0]);
+      return first && ks.every(k => m.get(k) === first) ? first : null;
+    },
+    any(kind){ const m = mapFor(kind); return keysFn(kind).some(k => m.has(k)); },
+    set(kind, color){ const m = mapFor(kind); keysFn(kind).forEach(k => m.set(k, color)); recompute(); },
+    clear(kind){ const m = mapFor(kind); keysFn(kind).forEach(k => m.delete(k)); recompute(); }
+  };
+}
+const popKeys = kind => {
+  if(activeSlot === null) return [];
+  if(kind === 'pos') return [activeSlot];
   const c = deck[activeSlot - 1];
-  if(!c) return;
-  if(hlSet.has(c.uid)) hlSet.delete(c.uid); else hlSet.add(c.uid);
-  recompute();
+  return c ? [c.uid] : [];
+};
+const groupKeys = kind => {
+  const slots = Array.from(sel).filter(s => deck[s-1]);
+  return kind === 'pos' ? slots : slots.map(s => deck[s-1].uid);
+};
+const popApi = makeApi(popKeys), groupApi = makeApi(groupKeys);
+function syncPopHl(){ if(activeSlot !== null) syncHl($('pop'), popApi); }
+function syncGroupPanel(){
+  const on = sel.size > 0;
+  $('controls').classList.toggle('hide', on);
+  $('hlPanel').classList.toggle('hide', !on);
+  if(on) syncHl($('hlPanel'), groupApi);
   syncPopHl();
-});
+}
+mountHl($('popHlSec'), popApi);
+mountHl($('hlPanel'), groupApi);
 $('popCancel').addEventListener('click', closePop);
 $('pop').addEventListener('click', e => e.stopPropagation());
 document.addEventListener('click', e => {
   if(currentTab !== 'lab') return;
   closeImport();
   if(activeSlot !== null){ closePop(); return; }
-  if(!isMobile() && sel.size && !e.target.closest('.card') && !e.target.closest('.pop')){ sel = new Set(); recompute(); }
+  if(!isMobile() && sel.size && !e.target.closest('.card') && !e.target.closest('.pop') && !e.target.closest('#l-hlPanel')){ sel = new Set(); recompute(); }
 });
 buildPop();
 
@@ -2144,6 +2249,7 @@ $('renumberBtn').addEventListener('click', () => {
 $('resetBtn').addEventListener('click', () => {
   if(!confirm('Reset everything? This clears the deck, Discard and all assigned cards, and returns the options to your saved defaults.')) return;
   commit();
+  hlCard.clear(); hlPos.clear();
   nextId = 1;
   const d = Defaults.get('lab');
   applyDefaults(d);
@@ -2151,13 +2257,6 @@ $('resetBtn').addEventListener('click', () => {
   sel = new Set(); anchor = null;
   hidePop();
   syncSize();
-  recompute();
-});
-$('hlBtn').addEventListener('click', () => {
-  const uids = Array.from(sel).filter(s => deck[s-1]).map(s => deck[s-1].uid);
-  if(!uids.length) return;
-  if(uids.every(u => hlSet.has(u))) uids.forEach(u => hlSet.delete(u));
-  else uids.forEach(u => hlSet.add(u));
   recompute();
 });
 $('undoBtn').addEventListener('click', undo);
@@ -2281,7 +2380,7 @@ function placeMore(){
 function setBanner(t){ $('banner').textContent = t; }
 function bannerText(){
   if(bankPick !== null && bank[bankPick]) return 'Tap a position to place ' + (bank[bankPick].face ? cardLabel(bank[bankPick].face) : 'card ' + bank[bankPick].id) + '.';
-  if(sel.size) return sel.size + ' selected. Drag to move, or tap Highlight or Discard.';
+  if(sel.size) return sel.size + ' selected. Drag to move, pick a highlight color, or tap Discard.';
   return 'Tap a card to assign a face. Hold to select.';
 }
 function optText(){
@@ -2419,7 +2518,6 @@ $('mDone').addEventListener('click', () => { sel = new Set(); anchor = null; rec
 $('mShuffle').addEventListener('click', () => $('shuffleBtn').click());
 $('mUndo').addEventListener('click', () => $('undoBtn').click());
 $('mRedo').addEventListener('click', () => $('redoBtn').click());
-$('mHl').addEventListener('click', () => $('hlBtn').click());
 $('mBank').addEventListener('click', sendSelToBank);
 $('bankChip').addEventListener('click', e => { e.stopPropagation(); hidePop(); closeSheets(); $('bank').classList.add('open'); });
 $('bankSend').addEventListener('click', sendSelToBank);
